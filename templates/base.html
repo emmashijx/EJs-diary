@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef5f2">
+  <title>{% block title %}EJ's Diary{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=3) }}">
+  <script src="{{ url_for('static', filename='app.js', v=2) }}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到内容</a>
+  <header class="topbar">
+    <div class="shell top-inner">
+      <a class="brand" href="{{ url_for('today') }}">
+        <img src="{{ url_for('static', filename='icon.png') }}" width="38" height="38" alt="">
+        <span>EJ's Diary</span>
+      </a>
+      {% if g.member %}
+        <nav aria-label="照护导航" class="navigation">
+          {% for route, label in [('today', '今天'), ('journal', '日记'), ('reminders', '提醒'), ('schedule', '计划')] %}
+            {% if route != 'schedule' or g.member == 'emma' %}
+              <a href="{{ url_for(route) }}"{% if request.endpoint == route %} aria-current="page"{% endif %}>{{ label }}</a>
+            {% endif %}
+          {% endfor %}
+        </nav>
+        <form method="post" action="{{ url_for('logout') }}" class="profile">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <a class="profile-name" href="{{ url_for('profile') }}" aria-label="个人资料">{{ members[g.member] }}</a>
+          <button type="submit" class="button quiet small">退出</button>
+        </form>
+      {% else %}
+        <a class="home-link" href="/">Emma’s Space</a>
+      {% endif %}
+    </div>
+  </header>
+  <main class="shell main" id="main">
+    {% for message in get_flashed_messages() %}
+      <p class="flash" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block body %}{% endblock %}
+  </main>
+</body>
+</html>

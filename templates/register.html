@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}家庭注册 · EJ 照护{% endblock %}
+{% block body %}
+<div class="sign-in">
+  <div class="sign-in-intro">
+    <h1>加入 EJ 的<br>照护空间<span>。</span></h1>
+    <p>用昵称和家人共享照护记录。这台浏览器会记住你的身份。</p>
+  </div>
+  <section class="paper sign-in-form" aria-labelledby="register-heading">
+    <nav class="auth-nav" aria-label="家庭账户">
+      <a class="button quiet" href="{{ url_for('login') }}">登录</a>
+      <a class="button secondary" href="{{ url_for('register') }}" aria-current="page">注册</a>
+    </nav>
+    <h2 id="register-heading">用家庭邀请注册</h2>
+    <form method="post" class="stack" data-invite-form>
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="invite_token" value="{{ token or '' }}" data-invite-token>
+      <label data-invite-link{% if token %} hidden{% endif %}>家庭邀请链接
+        <input type="url" name="invite_url" autocomplete="off" placeholder="粘贴 Emma 发给你的链接" maxlength="250"{% if not token %} required{% endif %}>
+      </label>
+      <label>你的昵称
+        <input name="nickname" value="{{ nickname or '' }}" required maxlength="24" autocomplete="username" data-invite-name>
+      </label>
+      <label><span>密码 <span class="muted">选填</span></span>
+        <input type="password" name="password" minlength="10" maxlength="128" autocomplete="new-password" aria-describedby="invite-password-help">
+      </label>
+      <p class="muted" id="invite-password-help">设置至少 10 个字符的密码，以后换浏览器也可以登录。你也可以在个人资料里补设。</p>
+      {% if error %}<p class="error-message" role="alert">{{ error }}</p>{% endif %}
+      <button type="submit" class="button primary">进入 EJ 照护</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

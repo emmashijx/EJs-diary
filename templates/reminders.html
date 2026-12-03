@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}提醒 · EJ's Diary{% endblock %}
+{% block body %}
+<header class="page-heading"><h1>提醒</h1></header>
+<div class="dashboard">
+  <section class="paper panel" aria-labelledby="inbox-heading">
+    <div class="section-heading"><h2 id="inbox-heading">收到的提醒</h2></div>
+    {% if notices %}
+      <ul class="rows">
+        {% for note in notices %}
+        <li class="row">
+          <div class="row-text">
+            <a class="row-title" href="{{ url_for('reminder_link', reminder_id=note.id) }}">{{ note.name }}</a>
+            <span class="muted">{{ members['emma'] ~ ' 的提醒' if note.source == 'emma' else '定时提醒' }} · {{ note.created_at|time_local('%m月%d日 %H:%M') }}</span>
+          </div>
+          <span class="state{% if note.completed_at %} done{% elif not note.read_at %} overdue{% endif %}">{{ '已完成' if note.completed_at else ('新提醒' if not note.read_at else '已查看') }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">还没有提醒。新的提醒会显示在这里。</p>
+    {% endif %}
+  </section>
+  <section class="paper panel"
+           data-push-url="{{ url_for('push') }}" data-worker="{{ url_for('worker') }}"
+           data-csrf="{{ csrf_token() }}" data-push-key="{{ push_key }}">
+    <div class="section-heading"><h2>设备通知</h2></div>
+    <p class="muted">开启后，即使关掉网页，也可在这台设备接收 EJ 的提醒。iPhone 请先把 EJ's Diary 添加到主屏幕，再从图标打开。</p>
+    <div class="notification-controls">
+      <button type="button" class="button primary" data-enable>开启这台设备的通知</button>
+      <button type="button" class="button secondary" data-test hidden>发送测试通知</button>
+      <button type="button" class="button quiet" data-disable hidden>关闭</button>
+    </div>
+    <p class="notification-status muted" data-status role="status"></p>
+  </section>
+</div>
+{% endblock %}

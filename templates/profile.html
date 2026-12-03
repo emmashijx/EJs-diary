@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}个人资料 · EJ 照护{% endblock %}
+{% block body %}
+<div class="subpage">
+  <header class="page-heading"><h1>个人资料</h1></header>
+  <section class="paper panel" aria-labelledby="profile-heading">
+    <div class="section-heading"><h2 id="profile-heading">昵称和密码</h2></div>
+    <form method="post" action="{{ url_for('profile') }}" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <label>昵称
+        <input name="nickname" value="{{ request.form.get('nickname', members[g.member]) }}" required maxlength="24" autocomplete="username">
+      </label>
+      <label><span>新密码 <span class="muted">选填</span></span>
+        <input type="password" name="password" minlength="10" maxlength="128" autocomplete="new-password" aria-describedby="profile-password-help">
+      </label>
+      <p class="muted" id="profile-password-help">设置至少 10 个字符的密码，可以在其他浏览器用昵称登录。留空会保留当前设置。</p>
+      {% if error %}<p class="error-message" role="alert">{{ error }}</p>{% endif %}
+      <button type="submit" class="button primary">保存个人资料</button>
+    </form>
+  </section>
+  {% if g.member == 'emma' %}
+    <section class="paper panel" aria-labelledby="invite-heading">
+      <div class="section-heading"><h2 id="invite-heading">家庭邀请</h2></div>
+      <form method="post" action="{{ url_for('create_invite') }}" class="stack">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label>成员
+          <select name="recipient" required>
+            {% for key, name in members.items() %}
+              <option value="{{ key }}"{% if key == recipient %} selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <p class="muted">每条链接限用一次，{{ invite_days }} 天内有效。为同一成员生成新链接时，旧的未使用链接会失效。</p>
+        <button type="submit" class="button secondary">生成邀请链接</button>
+      </form>
+      {% if invite_url %}
+        <div class="invite-output stack" data-invite-output>
+          <label>{{ members[recipient] }}的邀请链接
+            <input type="url" readonly value="{{ invite_url }}" data-copy-value>
+          </label>
+          <button type="button" class="button primary" data-copy-button>复制链接</button>
+          <p class="muted" role="status" data-copy-status></p>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

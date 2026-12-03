@@ -1,0 +1,31 @@
+<section class="care-editor" id="care-editor" aria-labelledby="care-editor-heading">
+  <h3 id="care-editor-heading">{{ '新增' if editor.creating else '编辑' }}{{ '每日照护' if editor.kind == 'daily' else '周期照护' }}</h3>
+  <form method="post" action="{{ url_for('today', _anchor='care-editor') }}" class="schedule-form">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="task_id" value="{{ editor.id }}">
+    <input type="hidden" name="kind" value="{{ editor.kind }}">
+    <input type="hidden" name="creating" value="{{ '1' if editor.creating else '0' }}">
+    {% if care_error %}<p class="error-message care-wide" role="alert">{{ care_error }}</p>{% endif %}
+    <label>任务名称
+      <input name="name" value="{{ editor.name }}" required maxlength="48">
+    </label>
+    <label>提醒时间
+      <input type="time" name="due_time" value="{{ editor.due_time }}" required>
+    </label>
+    {% if editor.kind == 'cycle' %}
+      <label><span>下次日期 <span class="muted">选填</span></span>
+        <input type="date" name="due_date" value="{{ editor.due_date or '' }}">
+      </label>
+      <label><span>完成后间隔天数 <span class="muted">选填</span></span>
+        <input type="number" name="repeat_days" min="1" max="3650" value="{{ editor.repeat_days or '' }}" placeholder="留空，手动安排下次">
+      </label>
+    {% endif %}
+    <label class="care-wide"><span>备注 <span class="muted">选填</span></span>
+      <textarea name="description" rows="2" maxlength="300">{{ editor.description }}</textarea>
+    </label>
+    <div class="care-actions care-wide">
+      <button class="button primary" type="submit">{{ '添加任务' if editor.creating else '保存修改' }}</button>
+      <a class="button quiet" href="{{ url_for('today', _anchor=editor.kind ~ '-care') }}">取消</a>
+    </div>
+  </form>
+</section>

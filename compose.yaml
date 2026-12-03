@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    container_name: emma-app-ej
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-3003}:8000"
+    env_file: .env
+    environment:
+      APP_PREFIX: /ej-diary
+      APP_ORIGIN: ${APP_ORIGIN:-http://127.0.0.1:3003}
+      DATA_PATH: /app/data/care.sqlite3
+      REMINDER_WORKER: "1"
+    volumes:
+      - ./data:/app/data
+    mem_limit: 128m

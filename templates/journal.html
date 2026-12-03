@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}照护日记 · EJ's Diary{% endblock %}
+{% block body %}
+<header class="page-heading"><h1>照护日记</h1></header>
+<div class="dashboard journal-layout">
+  <div class="column" id="new-record">
+    {% for kind, info in kinds.items() %}
+      {% if not selected or selected == kind or selected not in kinds %}
+        <section class="paper panel">
+          <div class="section-heading"><h2>记录{{ info[0] }}</h2></div>
+          <form method="post" action="{{ url_for('journal') }}" class="stack">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="kind" value="{{ kind }}">
+            <label>{{ info[0] }}情况
+              <select name="status" required>
+                <option value="">选择情况</option>
+                {% for status in info[1] %}<option>{{ status }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>发生时间
+              <input type="datetime-local" name="event_at" value="{{ now }}" max="{{ now }}">
+            </label>
+            <label>备注 <span class="muted">选填</span>
+              <textarea name="note" maxlength="300" rows="2" placeholder="可以补充吃了什么或其他观察"></textarea>
+            </label>
+            <button type="submit" class="button primary">保存{{ info[0] }}记录</button>
+          </form>
+        </section>
+      {% endif %}
+    {% endfor %}
+    {% if selected in kinds %}
+      <a class="text-link" href="{{ url_for('journal') }}#new-record">查看全部记录入口</a>
+    {% endif %}
+  </div>
+  <section class="paper panel" id="history" aria-labelledby="history-heading">
+    <div class="section-heading"><h2 id="history-heading">历史记录</h2></div>
+    {% if history %}
+      <ul class="record-list history-list">
+        {% for item in history %}
+          <li>
+            <strong>{{ kinds[item.kind][0] }} · {{ item.status }}</strong>
+            <span class="muted">{{ item.event_at|time_local('%m月%d日 %H:%M') }} · {{ members[item.created_by] }}</span>
+            {% if item.note %}<p>{{ item.note }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      <nav class="pagination" aria-label="日记分页">
+        {% if page > 1 %}<a class="button quiet" href="{{ url_for('journal', page=page-1) }}#history">上一页</a>{% endif %}
+        {% if more %}<a class="button quiet" href="{{ url_for('journal', page=page+1) }}#history">下一页</a>{% endif %}
+      </nav>
+    {% else %}
+      <p class="muted">这一页还没有记录。</p>
+      {% if page > 1 %}<a class="text-link" href="{{ url_for('journal') }}#history">返回第一页</a>{% endif %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}家庭登录 · EJ 照护{% endblock %}
+{% block body %}
+<div class="sign-in">
+  <div class="sign-in-intro">
+    <h1>照顾 EJ，<br>一起记下来<span>。</span></h1>
+    <p>查看今天的照护事项，随手记下每一餐和排便情况。</p>
+  </div>
+  <section class="paper sign-in-form" aria-labelledby="sign-in-head">
+    <nav class="auth-nav" aria-label="家庭账户">
+      <a class="button secondary" href="{{ url_for('login') }}" aria-current="page">登录</a>
+      <a class="button quiet" href="{{ url_for('register') }}">注册</a>
+    </nav>
+    <h2 id="sign-in-head">登录 EJ 照护</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <label>昵称
+        <input name="nickname" value="{{ nickname }}" required maxlength="24" autocomplete="username">
+      </label>
+      <label>密码
+        <input type="password" name="password" required maxlength="128" autocomplete="current-password">
+      </label>
+      {% if error %}<p class="error-message" role="alert">{{ error }}</p>{% endif %}
+      <button type="submit" class="button primary">登录</button>
+      <p class="muted">还没有密码？可以用<a href="{{ url_for('register') }}">家庭邀请链接</a>进入。</p>
+    </form>
+  </section>
+</div>
+{% endblock %}

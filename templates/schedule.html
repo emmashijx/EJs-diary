@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}照护计划 · EJ's Diary{% endblock %}
+{% block body %}
+<div class="subpage">
+  <header class="page-heading">
+    <h1>照护计划</h1>
+    <p>提醒时区 · {{ timezone }}</p>
+  </header>
+  {% for task in tasks %}
+    <section class="paper panel">
+      <div class="section-heading">
+        <h2>{{ task.name }}</h2>
+        <span>{{ '每日' if task.kind == 'daily' else '周期' }}</span>
+      </div>
+      <form method="post" class="schedule-form">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="task_id" value="{{ task.id }}">
+        {% if task.kind == 'cycle' %}
+          <label>下次日期
+            <input type="date" name="due_date" value="{{ task.due_date or '' }}">
+          </label>
+        {% endif %}
+        <label>提醒时间
+          <input type="time" name="due_time" value="{{ task.due_time }}" required>
+        </label>
+        {% if task.kind == 'cycle' %}
+          <label>完成后间隔天数 <span class="muted">选填</span>
+            <input type="number" name="repeat_days" min="1" max="3650" value="{{ task.repeat_days or '' }}" placeholder="留空，手动安排下次">
+          </label>
+        {% endif %}
+        <button type="submit" class="button secondary">保存计划</button>
+      </form>
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

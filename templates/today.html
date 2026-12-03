@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}今天 · EJ's Diary{% endblock %}
+{% block body %}
+<header class="hero">
+  <div>
+    <h1>EJ 的今天</h1>
+    <p>{{ display_date }}</p>
+  </div>
+</header>
+
+{% macro edit_link(task) %}
+  {% if g.member == 'emma' %}
+    <a class="button quiet small" href="{{ url_for('today', edit=task.id, _anchor='care-editor') }}" aria-label="编辑{{ task.name }}">编辑</a>
+  {% endif %}
+{% endmacro %}
+
+<div class="dashboard">
+  <div class="column">
+    <section class="paper panel" id="daily-care" aria-labelledby="daily-heading">
+      <div class="section-heading care-heading">
+        <h2 id="daily-heading">每日照护</h2>
+        <div class="care-actions">
+          <span class="muted">{{ complete_count }} / {{ daily|length }} 已完成</span>
+          {% if g.member == 'emma' %}
+            <a class="button secondary" href="{{ url_for('today', add='daily', _anchor='care-editor') }}" aria-label="新增每日照护">新增</a>
+          {% endif %}
+        </div>
+      </div>
+      {% if editor and editor.kind == 'daily' %}{% include 'care_editor.html' %}{% endif %}
+      <ul class="rows">
+        {% for task in daily %}
+          <li class="row">
+            <div class="row-text">
+              <a class="row-title" href="{{ url_for('task_detail', occurrence_id=task.occurrence_id) }}">{{ task.name }}</a>
+              <span class="muted">
+                {% if task.completed_at %}{{ members[task.completed_by] }} · {{ task.completed_at|time_local }}
+                {% else %}{{ task.due_time }} 提醒{% endif %}
+              </span>
+              {% if task.description %}<p class="muted task-note">{{ task.description }}</p>{% endif %}
+            </div>
+            <div class="care-actions">
+              {{ edit_link(task) }}
+              {% if task.completed_at %}
+                <span class="state done">已完成</span>
+              {% else %}
+                <form method="post" action="{{ url_for('finish_task', occurrence_id=task.occurrence_id) }}">
+                  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                  <button type="submit" class="button secondary" aria-label="完成{{ task.name }}">完成</button>
+                </form>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="paper panel" id="cycle-care" aria-labelledby="cycle-heading">
+      <div class="section-heading care-heading">
+        <h2 id="cycle-heading">周期照护</h2>
+        {% if g.member == 'emma' %}
+          <a class="button secondary" href="{{ url_for('today', add='cycle', _anchor='care-editor') }}" aria-label="新增周期照护">新增</a>
+        {% endif %}
+      </div>
+      {% if editor and editor.kind == 'cycle' %}{% include 'care_editor.html' %}{% endif %}
+      <ul class="rows">
+        {% for task in cycles %}
+          <li class="row">
+            <div class="row-text">
+              {% if task.occurrence_id %}
+                <a class="row-title" href="{{ url_for('task_detail', occurrence_id=task.occurrence_id) }}">{{ task.name }}</a>
+              {% else %}
+                <span class="row-title">{{ task.name }}</span>
+              {% endif %}
+              <span class="muted">{% if task.last_done %}上次 {{ task.last_done|time_local('%m月%d日') }}{% else %}暂无完成记录{% endif %}</span>
+              {% if task.description %}<p class="muted task-note">{{ task.description }}</p>{% endif %}
+            </div>
+            <div class="care-actions">
+              {{ edit_link(task) }}
+              {% if task.due_date and task.due_date < today %}
+                <span class="state overdue">已到期 · {{ task.due_date|small_date }}</span>
+              {% elif task.due_date == today %}
+                <span class="state overdue">今天</span>
+              {% else %}
+                <span class="state">{{ task.due_date|small_date }}</span>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <div class="column">
+    <section class="paper panel journal-today" aria-labelledby="records-heading">
+      <div class="section-heading">
+        <h2 id="records-heading">今天的记录</h2>
+        <a class="text-link" href="{{ url_for('journal') }}#history">看日记</a>
+      </div>
+      {% for kind, info in kinds.items() %}
+        {% set items = records|selectattr('kind', 'equalto', kind)|list %}
+        <div class="record-group">
+          <h3>{{ info[0] }}</h3>
+          {% if items %}
+            <ul class="record-list">
+              {% for item in items %}
+                <li>
+                  <strong>{{ item.status }}</strong>
+                  <span class="muted">{{ item.event_at|time_local }} · {{ members[item.created_by] }}</span>
+                  {% if item.note %}<p>{{ item.note }}</p>{% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="muted">未记录</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </section>
+    <aside class="tip" aria-labelledby="tip-heading">
+      <h2 id="tip-heading">每日养狗贴士</h2>
+      <h3>{{ tip.title }}</h3>
+      <p>{{ tip.body }}</p>
+      <a class="text-link" href="{{ tip.source_url }}">来源 · {{ tip.publisher }}</a>
+    </aside>
+    {% if unread %}
+      <a class="paper unread" href="{{ url_for('reminders') }}">{{ unread }} 条新提醒 <span>查看</span></a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

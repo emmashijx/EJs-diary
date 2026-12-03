@@ -1,0 +1,23 @@
+@ejWithoutSlash path /ej /ej-diary
+handle @ejWithoutSlash {
+    route {
+        rewrite * /ej-diary/
+        redir {uri} 308
+    }
+}
+
+# Existing push subscriptions still need to update their service worker.
+handle /ej/sw.js {
+    uri strip_prefix /ej
+    reverse_proxy 127.0.0.1:3003 {
+        header_down Service-Worker-Allowed /ej/
+    }
+}
+
+handle_path /ej/* {
+    redir * /ej-diary{uri} 308
+}
+
+handle_path /ej-diary/* {
+    reverse_proxy 127.0.0.1:3003
+}

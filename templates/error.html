@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}无法完成操作 · EJ's Diary{% endblock %}
+{% block body %}
+<div class="subpage">
+  <header class="page-heading"><h1>无法完成操作</h1></header>
+  <section class="paper panel">
+    <p>{{ description }}</p>
+    <a class="button primary" href="{{ url_for('today') }}">返回今天</a>
+  </section>
+</div>
+{% endblock %}
